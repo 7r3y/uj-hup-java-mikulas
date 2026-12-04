@@ -1,0 +1,70 @@
+<table class="table" style="width:100%;">
+    <tbody>
+        <tr>
+            <td style="text-align:center;">
+                <div style="display:block;position:relative;width:130px;height:195px;overflow:hidden;margin:0 auto;">
+                    <img id="xmas-image" style="display:block;width:130px;height:195px;object-fit:contain;" src="https://hup.hu/images/xmas/xmas2.jpg" alt="" width="130" height="195">
+                    <canvas id="xmas-snow" style="position:absolute;top:0;left:0;pointer-events:none;" width="130" height="195"></canvas>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td id="xmas-countdown" style="font-weight:bold;text-align:center;padding-top:10px;">
+                &nbsp;
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+(function () {
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const xmas = Date.UTC(now.getFullYear(), 11, 25);
+    const days = Math.round((xmas - today) / 86400000);
+    const el = document.getElementById('xmas-countdown');
+
+    el.textContent = days > 0 ? days + ' nap karácsonyig!' : 'Boldog Karácsonyt!';
+    el.style.color = days > 0 ? 'black' : 'red';
+
+    const images = days > 0
+        ? ['xmas1.jpg', 'xmas2.jpg', 'xmas3.jpg']
+        : ['xmas4.jpg', 'xmas5.jpg', 'xmas6.jpg', 'xmas7.jpg', 'xmas8.jpg', 'xmas9.jpg', 'xmas10.jpg'];
+
+    document.getElementById('xmas-image').src =
+        'https://hup.hu/images/xmas/' + images[Math.floor(Math.random() * images.length)];
+
+    const canvas = document.getElementById('xmas-snow');
+    const ctx = canvas.getContext('2d');
+    let wind = 0;
+
+    const flakes = Array.from({length: 60}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 0.4 + Math.random() * 1.2,
+        s: 0.5 + Math.random() * 1.5
+    }));
+
+    document.addEventListener('mousemove', e => {
+        wind = (e.clientX / window.innerWidth - 0.5) * 4;
+    });
+
+    function snow() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'white';
+
+        for (const f of flakes) {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            f.x = (f.x + wind + canvas.width) % canvas.width;
+            f.y = (f.y + f.s) % canvas.height;
+        }
+
+        requestAnimationFrame(snow);
+    }
+
+    snow();
+})();
+</script>
